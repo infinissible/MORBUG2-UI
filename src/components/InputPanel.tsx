@@ -1,0 +1,257 @@
+import { useState } from "react";
+
+type Status = "ok" | "warn" | "error" | "unknown";
+
+function StatusDot({ status }: { status: Status }) {
+  const color =
+    status === "ok"
+      ? "bg-emerald-500"
+      : status === "warn"
+      ? "bg-amber-400"
+      : status === "error"
+      ? "bg-red-500"
+      : "bg-slate-300";
+
+  return <span className={`inline-block h-2.5 w-2.5 rounded-full ${color}`} />;
+}
+
+export default function InputPanel() {
+  // status (dummy for now)
+  const [inverterStatus] = useState<Status>("ok");
+  const [bmsStatus] = useState<Status>("ok");
+  const [onlineStatus] = useState<Status>("warn");
+  const [inverterConnected, setInverterConnected] = useState(false);
+
+  // live values (dummy for now)
+  const [batteryVoltage] = useState(52.3); // V
+  const [batteryCurrent] = useState(45.2); // A
+  const [batteryTemp] = useState(28.5); // °C
+  const [batterySoc] = useState(78); // %
+  const [inverterPower] = useState(4.6); // kW
+
+  const batteryPowerKw = (batteryVoltage * batteryCurrent) / 1000;
+
+  // control inputs (dummy for now)
+  const [chargePower, setChargePower] = useState(5);
+  const [dischargePower, setDischargePower] = useState(5);
+  const [socUpper, setSocUpper] = useState(90);
+  const [socLower, setSocLower] = useState(20);
+  const [chargeVoltLimit, setChargeVoltLimit] = useState(56);
+  const [dischargeVoltLimit, setDischargeVoltLimit] = useState(44);
+  const [highTempLimit, setHighTempLimit] = useState(45);
+  const [lowTempLimit, setLowTempLimit] = useState(0);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+
+  const handleToggleInverter = () => {
+    const next = !inverterConnected;
+    setInverterConnected(next);
+    setStatusMsg(next ? "Inverter connection ON" : "Inverter connection OFF");
+  };
+
+  const handleApplySettings = () => {
+    setStatusMsg(
+      `Applied settings: Pchg=${chargePower} kW, Pdis=${dischargePower} kW, SOC=${socLower}–${socUpper} %, V=${dischargeVoltLimit}–${chargeVoltLimit} V, T=${lowTempLimit}–${highTempLimit} °C`
+    );
+  };
+
+  return (
+    <div className="flex flex-col gap-3 pb-2">
+      {/* TOP: Status + connection switch */}
+      <section className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5">
+        <h2 className="mb-2 text-sm font-semibold text-slate-700">Status</h2>
+
+        <div className="space-y-1.5 text-xs">
+          <StatusRow label="Inverter" status={inverterStatus} />
+          <StatusRow label="BMS" status={bmsStatus} />
+          <StatusRow label="Online" status={onlineStatus} />
+        </div>
+
+        <div className="mt-3 flex items-center justify-between">
+          <span className="text-xs text-slate-600">Inverter connection</span>
+          <button
+            type="button"
+            onClick={handleToggleInverter}
+            className={`relative inline-flex h-6 w-11 items-center rounded-full transition ${
+              inverterConnected ? "bg-emerald-500" : "bg-slate-300"
+            }`}
+          >
+            <span
+              className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition ${
+                inverterConnected ? "translate-x-5" : "translate-x-1"
+              }`}
+            />
+          </button>
+        </div>
+      </section>
+
+      {/* MIDDLE: Latest values – Battery pack as vertical list */}
+      <section className="rounded-lg border border-slate-200 bg-white px-3 py-2.5">
+        <h2 className="mb-2 text-sm font-semibold text-slate-700">
+          System Overview
+        </h2>
+
+        <div className="mb-1 text-xs font-medium text-slate-500">
+          Battery pack
+        </div>
+        <div className="space-y-1.5 text-xs">
+          <ValueRow label="Voltage" value={`${batteryVoltage.toFixed(1)} V`} />
+          <ValueRow label="Current" value={`${batteryCurrent.toFixed(1)} A`} />
+          <ValueRow label="Power" value={`${batteryPowerKw.toFixed(2)} kW`} />
+          <ValueRow label="SOC" value={`${batterySoc.toFixed(0)} %`} />
+          <ValueRow
+            label="Temperature"
+            value={`${batteryTemp.toFixed(1)} °C`}
+          />
+        </div>
+
+        <div className="mt-3 mb-1 text-xs font-medium text-slate-500">
+          Inverter
+        </div>
+        <div className="space-y-1.5 text-xs">
+          <ValueRow
+            label="Output power"
+            value={`${inverterPower.toFixed(2)} kW`}
+          />
+        </div>
+      </section>
+
+      {/* BOTTOM: control limits */}
+      <section className="rounded-lg border border-slate-200 bg-white px-3 py-2.5">
+        <h2 className="mb-2 text-sm font-semibold text-slate-700">
+          Control limits
+        </h2>
+
+        <div className="grid grid-cols-2 gap-2 text-xs">
+          <LabeledNumberInput
+            label="Charge Power"
+            unit="kW"
+            value={chargePower}
+            onChange={setChargePower}
+          />
+          <LabeledNumberInput
+            label="Discharge Power"
+            unit="kW"
+            value={dischargePower}
+            onChange={setDischargePower}
+          />
+          <LabeledNumberInput
+            label="SOC Upper"
+            unit="%"
+            value={socUpper}
+            onChange={setSocUpper}
+          />
+          <LabeledNumberInput
+            label="SOC Lower"
+            unit="%"
+            value={socLower}
+            onChange={setSocLower}
+          />
+          <LabeledNumberInput
+            label="Charge V limit"
+            unit="V"
+            value={chargeVoltLimit}
+            onChange={setChargeVoltLimit}
+          />
+          <LabeledNumberInput
+            label="Discharge V limit"
+            unit="V"
+            value={dischargeVoltLimit}
+            onChange={setDischargeVoltLimit}
+          />
+          <LabeledNumberInput
+            label="High Temp"
+            unit="°C"
+            value={highTempLimit}
+            onChange={setHighTempLimit}
+          />
+          <LabeledNumberInput
+            label="Low Temp"
+            unit="°C"
+            value={lowTempLimit}
+            onChange={setLowTempLimit}
+          />
+        </div>
+
+        <button
+          type="button"
+          onClick={handleApplySettings}
+          className="mt-3 w-full rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700"
+        >
+          Apply settings
+        </button>
+
+        {statusMsg && (
+          <p className="mt-2 text-[0.7rem] text-slate-500">{statusMsg}</p>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function StatusRow({ label, status }: { label: string; status: Status }) {
+  const base =
+    status === "ok"
+      ? "OK"
+      : status === "warn"
+      ? "Warning"
+      : status === "error"
+      ? "Error"
+      : "Unknown";
+
+  const text =
+    label === "Online" && status === "ok"
+      ? "Online"
+      : label === "Online" && status === "warn"
+      ? "Degraded"
+      : base;
+
+  return (
+    <div className="flex items-center justify-between">
+      <span className="text-slate-600">{label}</span>
+      <span className="flex items-center gap-1">
+        <StatusDot status={status} />
+        <span className="text-slate-500">{text}</span>
+      </span>
+    </div>
+  );
+}
+
+function ValueRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-center justify-between">
+      <span className="text-slate-600">{label}</span>
+      <span className="font-mono text-xs text-slate-800">{value}</span>
+    </div>
+  );
+}
+
+type LabeledNumberInputProps = {
+  label: string;
+  unit?: string;
+  value: number;
+  onChange: (v: number) => void;
+};
+
+function LabeledNumberInput({
+  label,
+  unit,
+  value,
+  onChange,
+}: LabeledNumberInputProps) {
+  return (
+    <label className="flex flex-col gap-0.5 text-xs">
+      <span className="text-slate-600">{label}</span>
+      <div className="flex items-center gap-1">
+        <input
+          type="number"
+          className="h-7 w-full rounded border border-slate-300 px-1.5 text-xs font-mono text-slate-800 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500"
+          value={value}
+          onChange={(e) => onChange(Number(e.target.value))}
+        />
+        {unit && (
+          <span className="w-8 text-[0.7rem] text-slate-500">{unit}</span>
+        )}
+      </div>
+    </label>
+  );
+}
