@@ -36,11 +36,13 @@ export default function InputPanel() {
   const [dischargePower, setDischargePower] = useState(5);
   const [socUpper, setSocUpper] = useState(90);
   const [socLower, setSocLower] = useState(20);
-  const [chargeVoltLimit, setChargeVoltLimit] = useState(56);
-  const [dischargeVoltLimit, setDischargeVoltLimit] = useState(44);
-  const [highTempLimit, setHighTempLimit] = useState(45);
-  const [lowTempLimit, setLowTempLimit] = useState(0);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+
+  const [chargeStart, setChargeStart] = useState(0);
+  const [chargeEnd, setChargeEnd] = useState(24);
+
+  const [dischargeStart, setDischargeStart] = useState(0);
+  const [dischargeEnd, setDischargeEnd] = useState(24);
 
   const handleToggleInverter = () => {
     const next = !inverterConnected;
@@ -50,7 +52,10 @@ export default function InputPanel() {
 
   const handleApplySettings = () => {
     setStatusMsg(
-      `Applied settings: Pchg=${chargePower} kW, Pdis=${dischargePower} kW, SOC=${socLower}–${socUpper} %, V=${dischargeVoltLimit}–${chargeVoltLimit} V, T=${lowTempLimit}–${highTempLimit} °C`
+      `Applied settings: Pchg=${chargePower} kW, Pdis=${dischargePower} kW, ` +
+        `SOC=${socLower}–${socUpper} %, ` +
+        `Charge Time=${chargeStart}–${chargeEnd} hr, ` +
+        `Discharge Time=${dischargeStart}–${dischargeEnd} hr, `
     );
   };
 
@@ -146,29 +151,20 @@ export default function InputPanel() {
             value={socLower}
             onChange={setSocLower}
           />
-          <LabeledNumberInput
-            label="Charge V limit"
-            unit="V"
-            value={chargeVoltLimit}
-            onChange={setChargeVoltLimit}
+          <TimeRangeInput
+            label="Charge Time Period"
+            start={chargeStart}
+            end={chargeEnd}
+            onStartChange={setChargeStart}
+            onEndChange={setChargeEnd}
           />
-          <LabeledNumberInput
-            label="Discharge V limit"
-            unit="V"
-            value={dischargeVoltLimit}
-            onChange={setDischargeVoltLimit}
-          />
-          <LabeledNumberInput
-            label="High Temp"
-            unit="°C"
-            value={highTempLimit}
-            onChange={setHighTempLimit}
-          />
-          <LabeledNumberInput
-            label="Low Temp"
-            unit="°C"
-            value={lowTempLimit}
-            onChange={setLowTempLimit}
+
+          <TimeRangeInput
+            label="Discharge Time Period"
+            start={dischargeStart}
+            end={dischargeEnd}
+            onStartChange={setDischargeStart}
+            onEndChange={setDischargeEnd}
           />
         </div>
 
@@ -251,6 +247,49 @@ function LabeledNumberInput({
         {unit && (
           <span className="w-8 text-[0.7rem] text-slate-500">{unit}</span>
         )}
+      </div>
+    </label>
+  );
+}
+
+function TimeRangeInput({
+  label,
+  start,
+  end,
+  onStartChange,
+  onEndChange,
+}: {
+  label: string;
+  start: number;
+  end: number;
+  onStartChange: (v: number) => void;
+  onEndChange: (v: number) => void;
+}) {
+  return (
+    <label className="flex flex-col gap-0.5 text-xs col-span-2">
+      <span className="text-slate-600">{label}</span>
+      <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 w-full">
+          <input
+            type="number"
+            value={start}
+            onChange={(e) => onStartChange(Number(e.target.value))}
+            className="h-7 w-full rounded border border-slate-300 px-1.5 text-xs font-mono text-slate-800 focus:border-sky-500 focus:ring-1 focus:ring-sky-500"
+          />
+          <span className="text-[0.7rem] text-slate-500">hr</span>
+        </div>
+
+        <span className="text-slate-500 text-xs">→</span>
+
+        <div className="flex items-center gap-1 w-full">
+          <input
+            type="number"
+            value={end}
+            onChange={(e) => onEndChange(Number(e.target.value))}
+            className="h-7 w-full rounded border border-slate-300 px-1.5 text-xs font-mono text-slate-800 focus:border-sky-500 focus:ring-1 focus:ring-sky-500"
+          />
+          <span className="text-[0.7rem] text-slate-500">hr</span>
+        </div>
       </div>
     </label>
   );
