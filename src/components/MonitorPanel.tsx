@@ -31,12 +31,12 @@ export default function MonitorPanel() {
   return (
     <div className="flex-1 min-h-0">
       {/* OUTER window */}
-      <div className="flex h-full flex-col rounded-lg border border-slate-200  p-3">
+      <div className="flex h-full flex-col rounded-lg border border-slate-800 bg-slate-900 p-3">
         <div className="flex min-h-0 flex-1 flex-col gap-3">
           {/* Inverter Power card */}
-          <div className="flex min-h-0 flex-1 flex-col rounded-md border border-slate-200 bg-white p-3">
+          <div className="flex min-h-0 flex-1 flex-col rounded-md border border-slate-800 bg-slate-950/60 p-3">
             <header className="mb-2 flex items-center justify-center">
-              <h2 className="text-sm font-semibold text-slate-700 text-center">
+              <h2 className="text-xs font-semibold text-slate-200 tracking-wide uppercase text-center">
                 Inverter Power
               </h2>
             </header>
@@ -47,39 +47,47 @@ export default function MonitorPanel() {
                   data={powerData}
                   margin={{ top: 8, right: 16, left: 8, bottom: 24 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" />
+                  <CartesianGrid stroke="#1f2937" strokeDasharray="3 3" />
                   <XAxis
                     dataKey="t"
-                    tick={{ fontSize: 10, fill: "#64748b" }}
+                    tick={{ fontSize: 10, fill: "#9ca3af" }}
+                    tickLine={{ stroke: "#4b5563" }}
+                    axisLine={{ stroke: "#4b5563" }}
                     label={{
                       value: "Time",
                       position: "insideBottom",
                       offset: -4,
-                      fill: "#64748b",
+                      fill: "#9ca3af",
                       fontSize: 10,
                     }}
                   />
                   <YAxis
                     unit=" kW"
-                    tick={{ fontSize: 10, fill: "#64748b" }}
+                    tick={{ fontSize: 10, fill: "#9ca3af" }}
+                    tickLine={{ stroke: "#4b5563" }}
+                    axisLine={{ stroke: "#4b5563" }}
                     label={{
                       value: "Power (kW)",
                       angle: -90,
                       position: "insideLeft",
                       offset: 10,
-                      fill: "#64748b",
+                      fill: "#9ca3af",
                       fontSize: 10,
                     }}
                   />
                   <Tooltip
-                    contentStyle={{ fontSize: "0.75rem" }}
-                    labelStyle={{ fontSize: "0.75rem" }}
+                    contentStyle={{
+                      fontSize: "0.75rem",
+                      backgroundColor: "#020617",
+                      borderColor: "#1f2937",
+                    }}
+                    labelStyle={{ fontSize: "0.75rem", color: "#e5e7eb" }}
                   />
                   <Line
                     type="monotone"
                     dataKey="power"
                     name="Power"
-                    stroke="#2563eb"
+                    stroke="#38bdf8" // sky-400
                     strokeWidth={2}
                     dot={{ r: 2 }}
                     activeDot={{ r: 4 }}
@@ -90,9 +98,9 @@ export default function MonitorPanel() {
           </div>
 
           {/* Battery SOC card */}
-          <div className="flex min-h-0 flex-1 flex-col rounded-md border border-slate-200 bg-white p-3">
+          <div className="flex min-h-0 flex-1 flex-col rounded-md border border-slate-800 bg-slate-950/60 p-3">
             <header className="mb-2 flex items-center justify-center">
-              <h2 className="text-sm font-semibold text-slate-700 text-center">
+              <h2 className="text-xs font-semibold text-slate-200 tracking-wide uppercase text-center">
                 Battery SOC
               </h2>
             </header>
@@ -103,40 +111,48 @@ export default function MonitorPanel() {
                   data={socData}
                   margin={{ top: 8, right: 16, left: 8, bottom: 24 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" />
+                  <CartesianGrid stroke="#1f2937" strokeDasharray="3 3" />
                   <XAxis
                     dataKey="t"
-                    tick={{ fontSize: 10, fill: "#64748b" }}
+                    tick={{ fontSize: 10, fill: "#9ca3af" }}
+                    tickLine={{ stroke: "#4b5563" }}
+                    axisLine={{ stroke: "#4b5563" }}
                     label={{
                       value: "Time",
                       position: "insideBottom",
                       offset: -4,
-                      fill: "#64748b",
+                      fill: "#9ca3af",
                       fontSize: 10,
                     }}
                   />
                   <YAxis
                     unit=" %"
                     domain={[60, 100]}
-                    tick={{ fontSize: 10, fill: "#64748b" }}
+                    tick={{ fontSize: 10, fill: "#9ca3af" }}
+                    tickLine={{ stroke: "#4b5563" }}
+                    axisLine={{ stroke: "#4b5563" }}
                     label={{
                       value: "State of Charge (%)",
                       angle: -90,
                       position: "insideLeft",
                       offset: 10,
-                      fill: "#64748b",
+                      fill: "#9ca3af",
                       fontSize: 10,
                     }}
                   />
                   <Tooltip
-                    contentStyle={{ fontSize: "0.75rem" }}
-                    labelStyle={{ fontSize: "0.75rem" }}
+                    contentStyle={{
+                      fontSize: "0.75rem",
+                      backgroundColor: "#020617",
+                      borderColor: "#1f2937",
+                    }}
+                    labelStyle={{ fontSize: "0.75rem", color: "#e5e7eb" }}
                   />
                   <Line
                     type="monotone"
                     dataKey="soc"
                     name="SOC"
-                    stroke="#16a34a"
+                    stroke="#22c55e" // emerald-500
                     strokeWidth={2}
                     dot={{ r: 2 }}
                     activeDot={{ r: 4 }}

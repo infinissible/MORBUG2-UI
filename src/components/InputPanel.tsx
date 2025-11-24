@@ -5,12 +5,12 @@ type Status = "ok" | "warn" | "error" | "unknown";
 function StatusDot({ status }: { status: Status }) {
   const color =
     status === "ok"
-      ? "bg-emerald-500"
+      ? "bg-emerald-400"
       : status === "warn"
       ? "bg-amber-400"
       : status === "error"
-      ? "bg-red-500"
-      : "bg-slate-300";
+      ? "bg-rose-500"
+      : "bg-slate-500";
 
   return <span className={`inline-block h-2.5 w-2.5 rounded-full ${color}`} />;
 }
@@ -62,8 +62,10 @@ export default function InputPanel() {
   return (
     <div className="flex flex-col gap-3 pb-2">
       {/* TOP: Status + connection switch */}
-      <section className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5">
-        <h2 className="mb-2 text-sm font-semibold text-slate-700">Status</h2>
+      <section className="rounded-lg border border-slate-800 bg-slate-900 px-3 py-2.5">
+        <h2 className="mb-2 text-xs font-semibold text-slate-200 uppercase tracking-wide">
+          Status
+        </h2>
 
         <div className="space-y-1.5 text-xs">
           <StatusRow label="Inverter" status={inverterStatus} />
@@ -72,16 +74,16 @@ export default function InputPanel() {
         </div>
 
         <div className="mt-3 flex items-center justify-between">
-          <span className="text-xs text-slate-600">Inverter connection</span>
+          <span className="text-xs text-slate-400">Inverter connection</span>
           <button
             type="button"
             onClick={handleToggleInverter}
             className={`relative inline-flex h-6 w-11 items-center rounded-full transition ${
-              inverterConnected ? "bg-emerald-500" : "bg-slate-300"
+              inverterConnected ? "bg-emerald-500" : "bg-slate-600"
             }`}
           >
             <span
-              className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition ${
+              className={`inline-block h-4 w-4 transform rounded-full bg-slate-950 shadow transition ${
                 inverterConnected ? "translate-x-5" : "translate-x-1"
               }`}
             />
@@ -90,12 +92,12 @@ export default function InputPanel() {
       </section>
 
       {/* MIDDLE: Latest values – Battery pack as vertical list */}
-      <section className="rounded-lg border border-slate-200 bg-white px-3 py-2.5">
-        <h2 className="mb-2 text-sm font-semibold text-slate-700">
+      <section className="rounded-lg border border-slate-800 bg-slate-900 px-3 py-2.5">
+        <h2 className="mb-2 text-xs font-semibold text-slate-200 uppercase tracking-wide">
           System Overview
         </h2>
 
-        <div className="mb-1 text-xs font-medium text-slate-500">
+        <div className="mb-1 text-[0.7rem] font-medium text-slate-400">
           Battery pack
         </div>
         <div className="space-y-1.5 text-xs">
@@ -109,7 +111,7 @@ export default function InputPanel() {
           />
         </div>
 
-        <div className="mt-3 mb-1 text-xs font-medium text-slate-500">
+        <div className="mt-3 mb-1 text-[0.7rem] font-medium text-slate-400">
           Inverter
         </div>
         <div className="space-y-1.5 text-xs">
@@ -121,8 +123,8 @@ export default function InputPanel() {
       </section>
 
       {/* BOTTOM: control limits */}
-      <section className="rounded-lg border border-slate-200 bg-white px-3 py-2.5">
-        <h2 className="mb-2 text-sm font-semibold text-slate-700">
+      <section className="rounded-lg border border-slate-800 bg-slate-900 px-3 py-2.5">
+        <h2 className="mb-2 text-xs font-semibold text-slate-200 uppercase tracking-wide">
           Control limits
         </h2>
 
@@ -171,13 +173,13 @@ export default function InputPanel() {
         <button
           type="button"
           onClick={handleApplySettings}
-          className="mt-3 w-full rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700"
+          className="mt-3 w-full rounded-md bg-sky-600 px-3 py-1.5 text-xs font-medium text-slate-50 hover:bg-sky-500"
         >
           Apply settings
         </button>
 
         {statusMsg && (
-          <p className="mt-2 text-[0.7rem] text-slate-500">{statusMsg}</p>
+          <p className="mt-2 text-[0.7rem] text-slate-400">{statusMsg}</p>
         )}
       </section>
     </div>
@@ -203,10 +205,10 @@ function StatusRow({ label, status }: { label: string; status: Status }) {
 
   return (
     <div className="flex items-center justify-between">
-      <span className="text-slate-600">{label}</span>
+      <span className="text-slate-300">{label}</span>
       <span className="flex items-center gap-1">
         <StatusDot status={status} />
-        <span className="text-slate-500">{text}</span>
+        <span className="text-slate-400">{text}</span>
       </span>
     </div>
   );
@@ -215,8 +217,8 @@ function StatusRow({ label, status }: { label: string; status: Status }) {
 function ValueRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between">
-      <span className="text-slate-600">{label}</span>
-      <span className="font-mono text-xs text-slate-800">{value}</span>
+      <span className="text-slate-300">{label}</span>
+      <span className="font-mono text-xs text-slate-100">{value}</span>
     </div>
   );
 }
@@ -236,11 +238,11 @@ function LabeledNumberInput({
 }: LabeledNumberInputProps) {
   return (
     <label className="flex flex-col gap-0.5 text-xs">
-      <span className="text-slate-600">{label}</span>
+      <span className="text-slate-300">{label}</span>
       <div className="flex items-center gap-1">
         <input
           type="number"
-          className="h-7 w-full rounded border border-slate-300 px-1.5 text-xs font-mono text-slate-800 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500"
+          className="h-7 w-full rounded border border-slate-700 bg-slate-950 px-1.5 text-xs font-mono text-slate-100 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500"
           value={value}
           onChange={(e) => onChange(Number(e.target.value))}
         />
@@ -266,27 +268,27 @@ function TimeRangeInput({
   onEndChange: (v: number) => void;
 }) {
   return (
-    <label className="flex flex-col gap-0.5 text-xs col-span-2">
-      <span className="text-slate-600">{label}</span>
+    <label className="col-span-2 flex flex-col gap-0.5 text-xs">
+      <span className="text-slate-300">{label}</span>
       <div className="flex items-center gap-2">
-        <div className="flex items-center gap-1 w-full">
+        <div className="flex w-full items-center gap-1">
           <input
             type="number"
             value={start}
             onChange={(e) => onStartChange(Number(e.target.value))}
-            className="h-7 w-full rounded border border-slate-300 px-1.5 text-xs font-mono text-slate-800 focus:border-sky-500 focus:ring-1 focus:ring-sky-500"
+            className="h-7 w-full rounded border border-slate-700 bg-slate-950 px-1.5 text-xs font-mono text-slate-100 focus:border-sky-500 focus:ring-1 focus:ring-sky-500"
           />
           <span className="text-[0.7rem] text-slate-500">hr</span>
         </div>
 
-        <span className="text-slate-500 text-xs">→</span>
+        <span className="text-xs text-slate-500">→</span>
 
-        <div className="flex items-center gap-1 w-full">
+        <div className="flex w-full items-center gap-1">
           <input
             type="number"
             value={end}
             onChange={(e) => onEndChange(Number(e.target.value))}
-            className="h-7 w-full rounded border border-slate-300 px-1.5 text-xs font-mono text-slate-800 focus:border-sky-500 focus:ring-1 focus:ring-sky-500"
+            className="h-7 w-full rounded border border-slate-700 bg-slate-950 px-1.5 text-xs font-mono text-slate-100 focus:border-sky-500 focus:ring-1 focus:ring-sky-500"
           />
           <span className="text-[0.7rem] text-slate-500">hr</span>
         </div>
